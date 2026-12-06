@@ -659,8 +659,71 @@ void EnvironmentSensorManager::applyAccelCalibration(
     float& gy,
     float& gz) const
 {
-    // Pas encore implantée.
-    // Pour l'instant calibration neutre.
+    float rx = accel_ref_x;
+    float ry = accel_ref_y;
+    float rz = accel_ref_z;
+
+    float rn =
+        sqrtf(
+            rx * rx +
+            ry * ry +
+            rz * rz);
+
+    if (rn < 1e-3f)
+        return;
+
+    rx /= rn;
+    ry /= rn;
+    rz /= rn;
+
+    float s2 =
+        rx * rx +
+        ry * ry;
+
+    if (s2 < 1e-6f)
+    {
+        if (rz < 0)
+        {
+            gy = -gy;
+            gz = -gz;
+        }
+
+        return;
+    }
+
+    float c = rz;
+    float s = sqrtf(s2);
+
+    float kx = ry / s;
+    float ky = -rx / s;
+
+    float kdotv =
+        kx * gx +
+        ky * gy;
+
+    float cx = ky * gz;
+    float cy = -kx * gz;
+    float cz =
+        kx * gy -
+        ky * gx;
+
+    float nx =
+        gx * c +
+        cx * s +
+        kx * kdotv * (1 - c);
+
+    float ny =
+        gy * c +
+        cy * s +
+        ky * kdotv * (1 - c);
+
+    float nz =
+        gz * c +
+        cz * s;
+
+    gx = nx;
+    gy = ny;
+    gz = nz;
 }
 
 void EnvironmentSensorManager::readAccelG(
