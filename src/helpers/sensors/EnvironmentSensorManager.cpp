@@ -605,6 +605,40 @@ static const size_t SENSOR_TABLE_SIZE = (sizeof(SENSOR_TABLE) / sizeof(SENSOR_TA
 // crashes caused by absent or misbehaving hardware.
 // ============================================================
 
+void EnvironmentSensorManager::applyAccelCalibration(
+    float& gx,
+    float& gy,
+    float& gz) const
+{
+    // Pas encore implantée.
+    // Pour l'instant calibration neutre.
+}
+
+void EnvironmentSensorManager::readAccelG(
+    float& gx,
+    float& gy,
+    float& gz) const
+{
+#if ENV_INCLUDE_RAK12032
+
+    if (ADXL313_sensor.dataReady())
+        ADXL313_sensor.readAccel();
+
+    gx = ADXL313_sensor.x / RAK12032_LSB_PER_G;
+    gy = ADXL313_sensor.y / RAK12032_LSB_PER_G;
+    gz = ADXL313_sensor.z / RAK12032_LSB_PER_G;
+
+    applyAccelCalibration(gx, gy, gz);
+
+#else
+
+    gx = 0.0f;
+    gy = 0.0f;
+    gz = 0.0f;
+
+#endif
+}
+
 bool EnvironmentSensorManager::begin() {
   #if ENV_INCLUDE_GPS
   initBasicGPS();
@@ -651,6 +685,33 @@ bool EnvironmentSensorManager::begin() {
     }
   }
 
+#if ENV_INCLUDE_RAK12032
+
+  if (ADXL313_sensor.begin(
+          TELEM_RAK12032_ADDRESS,
+          *TELEM_WIRE))
+  {
+    ADXL313_sensor.setRange(ADXL313_RANGE_2_G);
+
+    ADXL313_sensor.measureModeOn();
+
+    RAK12032_initialized = true;
+
+    MESH_DEBUG_PRINTLN(
+        "Found sensor RAK12032 (ADXL313) at address: %02X",
+        TELEM_RAK12032_ADDRESS);
+  }
+  else
+  {
+    RAK12032_initialized = false;
+
+    MESH_DEBUG_PRINTLN(
+        "RAK12032 (ADXL313) not found at address: %02X",
+        TELEM_RAK12032_ADDRESS);
+  }
+
+#endif
+
   return true;
 }
 
@@ -685,6 +746,12 @@ int EnvironmentSensorManager::getNumSettings() const {
   #if ENV_INCLUDE_GPS
     if (gps_detected) settings += 1;  // GPS enablement
   #endif
+
+  #if ENV_INCLUDE_RAK12032
+  if (RAK12032_initialized)
+      settings += 3;
+  #endif
+
   return settings;
 }
 
@@ -695,6 +762,15 @@ const char* EnvironmentSensorManager::getSettingName(int i) const {
       return "gps";
     }
   #endif
+
+  #if ENV_INCLUDE_RAK12032
+  if (RAK12032_initialized)
+  {
+      if (i == settings++) return "accel_x";
+      if (i == settings++) return "accel_y";
+      if (i == settings++) return "accel_z";
+  }
+  #endif
   return NULL;
 }
 
@@ -704,6 +780,44 @@ const char* EnvironmentSensorManager::getSettingValue(int i) const {
     if (gps_detected && i == settings++) {
       return _location->isGpsOn() ? "1" : "0";
     }
+  #endif
+
+  #if ENV_INCLUDE_RAK12032
+
+  if (RAK12032_initialized)
+  {
+      int idx = i - settings;
+
+      if (idx >= 0 && idx <= 2)
+      {
+          static char buf[32];
+
+          float gx, gy, gz;
+
+          readAccelG(
+              gx,
+              gy,
+              gz);
+
+          switch (idx)
+          {
+              case 0:
+                  fmt_g(buf, sizeof(buf), gx);
+                  return buf;
+
+              case 1:
+                  fmt_g(buf, sizeof(buf), gy);
+                  return buf;
+
+              case 2:
+                  fmt_g(buf, sizeof(buf), gz);
+                  return buf;
+          }
+      }
+
+      settings += 3;
+  }
+
   #endif
   return NULL;
 }
