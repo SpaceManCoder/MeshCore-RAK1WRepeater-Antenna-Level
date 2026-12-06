@@ -72,6 +72,28 @@ static Adafruit_BME280 BME280;
 #if ENV_INCLUDE_RAK12032
 #include <SparkFunADXL313.h>
 static ADXL313 ADXL313_sensor;
+#define TELEM_RAK12032_ADDRESS 0x1D
+#define RAK12032_LSB_PER_G 256.0f
+
+static void fmt_g(char* out, size_t n, float v)
+{
+    int mg = (int)(v * 1000.0f +
+              (v >= 0 ? 0.5f : -0.5f));
+
+    bool neg = mg < 0;
+
+    if (neg)
+        mg = -mg;
+
+    snprintf(
+        out,
+        n,
+        "%s%d.%03d",
+        neg ? "-" : "",
+        mg / 1000,
+        mg % 1000);
+}
+
 #endif
 
 #if ENV_INCLUDE_BMP280
