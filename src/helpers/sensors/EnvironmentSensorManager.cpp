@@ -94,6 +94,55 @@ static void fmt_g(char* out, size_t n, float v)
         mg % 1000);
 }
 
+static uint8_t accelOrientationCode(
+    float gx,
+    float gy,
+    float gz)
+{
+    float ax = fabsf(gx);
+    float ay = fabsf(gy);
+    float az = fabsf(gz);
+
+    if (az >= ax && az >= ay)
+    {
+        if (az < 0.6f)
+            return 255;
+
+        return gz >= 0 ? 0 : 5;
+    }
+    else if (ax >= ay)
+    {
+        if (ax < 0.6f)
+            return 255;
+
+        return gx >= 0 ? 2 : 1;
+    }
+    else
+    {
+        if (ay < 0.6f)
+            return 255;
+
+        return gy >= 0 ? 3 : 4;
+    }
+}
+
+static const char* accelOrientationName(
+    float gx,
+    float gy,
+    float gz)
+{
+    switch (accelOrientationCode(gx, gy, gz))
+    {
+        case 0: return "straight up";
+        case 1: return "left side";
+        case 2: return "right side";
+        case 3: return "forward";
+        case 4: return "back";
+        case 5: return "upside down";
+        default: return "in-between";
+    }
+}
+
 #endif
 
 #if ENV_INCLUDE_BMP280
