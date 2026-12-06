@@ -22,6 +22,33 @@ protected:
   bool     gps_detected = false;
   uint32_t gps_update_interval_sec = 1;
 
+  bool RAK12032_initialized = false;
+
+  // Vecteur gravité de référence enregistré par calibrate accel
+  float accel_ref_x = 0.0f;
+  float accel_ref_y = 0.0f;
+  float accel_ref_z = 0.0f;
+
+  void readAccelG(float& gx, float& gy, float& gz) const;
+
+  void applyAccelCalibration(
+      float& gx,
+      float& gy,
+      float& gz) const;
+
+
+      bool calibrateAccelerometer(char* reply_out);
+
+  bool getAccelCalibration(
+      float& x,
+      float& y,
+      float& z);
+
+  void setAccelCalibration(
+      float x,
+      float y,
+      float z);
+
   #if ENV_INCLUDE_GPS
   LocationProvider* _location;
   void start_gps();
