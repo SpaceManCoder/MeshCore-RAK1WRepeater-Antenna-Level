@@ -1059,8 +1059,13 @@ MyMesh::MyMesh(mesh::MainBoard &board, mesh::Radio &radio, mesh::MillisecondCloc
   _prefs.gps_enabled = 0;
   _prefs.gps_interval = 0;
   _prefs.advert_loc_policy = ADVERT_LOC_PREFS;
-
   _prefs.adc_multiplier = 0.0f; // 0.0f means use default board multiplier
+
+  // RAK12032 accelerometer calibration defaults.
+  // (0,0,0) means no calibration / identity rotation.
+  _prefs.accel_ref_x = 0.0f;
+  _prefs.accel_ref_y = 0.0f;
+  _prefs.accel_ref_z = 0.0f;
 
 #if defined(USE_SX1262) || defined(USE_SX1268)
 #ifdef SX126X_RX_BOOSTED_GAIN
@@ -1083,7 +1088,15 @@ void MyMesh::begin(FILESYSTEM *fs) {
   _fs = fs;
   // load persisted prefs
   _cli.loadPrefs(_fs);
+
+  // Restore persisted RAK12032 accelerometer calibration.
+  sensors.setAccelCalibration(
+    _prefs.accel_ref_x,
+    _prefs.accel_ref_y,
+    _prefs.accel_ref_z);
+  
   acl.load(_fs, self_id);
+  
   // TODO: key_store.begin();
   region_map.load(_fs);
 
