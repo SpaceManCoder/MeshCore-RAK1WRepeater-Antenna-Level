@@ -142,7 +142,85 @@ static const char* accelOrientationName(
         default: return "in-between";
     }
 }
+static void accelLevelGuide(
+    float gx,
+    float gy,
+    float gz,
+    char* out,
+    size_t len)
+{
+    // Les valeurs gx/gy/gz sont déjà dans le repère calibré.
+    // Après "calibrate accel", la position de référence correspond à +Z.
 
+    float norm = sqrtf(
+        gx * gx +
+        gy * gy +
+        gz * gz);
+
+    if (norm < 0.1f)
+    {
+        snprintf(out, len, "accel reading invalid");
+        return;
+    }
+
+    // Normaliser le vecteur de gravité.
+    float nx = gx / norm;
+    float ny = gy / norm;
+
+    // Angle de correction sur chacun des deux axes.
+    float leftRightDeg =
+        asinf(fmaxf(-1.0f, fminf(1.0f, nx))) *
+        57.29578f;
+
+    float frontBackDeg =
+        asinf(fmaxf(-1.0f, fminf(1.0f, ny))) *
+        57.29578f;
+
+    // Éviter que le bruit du capteur affiche de très petites corrections.
+    if (fabsf(leftRightDeg) < 0.15f)
+        leftRightDeg = 0.0f;
+
+    if (fabsf(frontBackDeg) < 0.15f)
+        frontBackDeg = 0.0f;
+
+    bool perfect =
+        fabsf(leftRightDeg) < 0.5f &&
+        fabsf(frontBackDeg) < 0.5f;
+
+    const char* fbDirection =
+        frontBackDeg >= 0.0f
+            ? "Vers l'arriere"
+            : "Vers l'avant";
+
+    const char* lrDirection =
+        leftRightDeg >= 0.0f
+            ? "Vers la gauche"
+            : "Vers la droite";
+
+    if (perfect)
+    {
+        snprintf(
+            out,
+            len,
+            "POUSSER LE HAUT DU MAT\n"
+            "Vers l'avant : 0.0 deg\n"
+            "Vers la droite : 0.0 deg\n"
+            "NIVEAU PARFAIT");
+
+        return;
+    }
+
+    snprintf(
+        out,
+        len,
+        "POUSSER LE HAUT DU MAT\n"
+        "%s : %.1f deg\n"
+        "%s : %.1f deg",
+        fbDirection,
+        fabsf(frontBackDeg),
+        lrDirection,
+        fabsf(leftRightDeg));
+}
 #endif
 
 #if ENV_INCLUDE_BMP280
@@ -936,7 +1014,7 @@ int EnvironmentSensorManager::getNumSettings() const {
 
   #if ENV_INCLUDE_RAK12032
   if (RAK12032_initialized)
-      settings += 3;
+      settings += 5;
   #endif
 
   return settings;
@@ -956,6 +1034,8 @@ const char* EnvironmentSensorManager::getSettingName(int i) const {
       if (i == settings++) return "accel_x";
       if (i == settings++) return "accel_y";
       if (i == settings++) return "accel_z";
+      if (i == settings++) return "orientation";
+      if (i == settings++) return "level";
   }
   #endif
   return NULL;
@@ -975,16 +1055,14 @@ const char* EnvironmentSensorManager::getSettingValue(int i) const {
   {
       int idx = i - settings;
 
-      if (idx >= 0 && idx <= 2)
+      if (idx >= 0 && idx <= 4)
       {
           static char buf[32];
+          static char levelBuf[160];
 
           float gx, gy, gz;
 
-          readAccelG(
-              gx,
-              gy,
-              gz);
+          readAccelG(gx, gy, gz);
 
           switch (idx)
           {
@@ -999,13 +1077,33 @@ const char* EnvironmentSensorManager::getSettingValue(int i) const {
               case 2:
                   fmt_g(buf, sizeof(buf), gz);
                   return buf;
+
+              case 3:
+                  snprintf(
+                      buf,
+                      sizeof(buf),
+                      "%u (%s)",
+                      (unsigned)accelOrientationCode(gx, gy, gz),
+                      accelOrientationName(gx, gy, gz));
+
+                  return buf;
+
+              case 4:
+                  accelLevelGuide(
+                      gx,
+                      gy,
+                      gz,
+                      levelBuf,
+                      sizeof(levelBuf));
+
+                  return levelBuf;
           }
       }
 
-      settings += 3;
+      settings += 5;
   }
 
-  #endif
+#endif
   return NULL;
 }
 
