@@ -36,19 +36,6 @@ protected:
       float& gy,
       float& gz) const;
 
-
-      bool calibrateAccelerometer(char* reply_out);
-
-  bool getAccelCalibration(
-      float& x,
-      float& y,
-      float& z);
-
-  void setAccelCalibration(
-      float x,
-      float y,
-      float z);
-
   #if ENV_INCLUDE_GPS
   LocationProvider* _location;
   void start_gps();
@@ -64,11 +51,26 @@ public:
   #else
   EnvironmentSensorManager(){};
   #endif
+
+  bool calibrateAccelerometer(char* reply_out) override;
+
+  bool getAccelCalibration(
+      float& x,
+      float& y,
+      float& z) override;
+
+  void setAccelCalibration(
+      float x,
+      float y,
+      float z) override;
+
   bool begin() override;
   bool querySensors(uint8_t requester_permissions, CayenneLPP& telemetry) override;
+
   #if ENV_INCLUDE_GPS || defined(ENV_INCLUDE_BME680_BSEC)
   void loop() override;
   #endif
+
   int getNumSettings() const override;
   const char* getSettingName(int i) const override;
   const char* getSettingValue(int i) const override;

@@ -25,6 +25,12 @@ public:
   virtual LocationProvider* getLocationProvider() { return NULL; }
   virtual bool isGPSDetected() const { return false; }
 
+// Accelerometer calibration.
+// EnvironmentSensorManager overrides these when RAK12032 support is enabled.
+  virtual bool calibrateAccelerometer(char* reply_out) { return false; }
+  virtual bool getAccelCalibration(float& x, float& y, float& z) { return false; }
+  virtual void setAccelCalibration(float x, float y, float z) { }
+
   // Helper functions to manage setting by keys (useful in many places ...)
   const char* getSettingByKey(const char* key) {
     int num = getNumSettings();

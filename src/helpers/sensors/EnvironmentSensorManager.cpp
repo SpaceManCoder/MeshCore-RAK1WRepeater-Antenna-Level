@@ -751,6 +751,81 @@ void EnvironmentSensorManager::readAccelG(
 #endif
 }
 
+bool EnvironmentSensorManager::calibrateAccelerometer(char* reply_out)
+{
+#if ENV_INCLUDE_RAK12032
+
+    if (!RAK12032_initialized)
+        return false;
+
+    const int N = 16;
+
+    float sx = 0.0f;
+    float sy = 0.0f;
+    float sz = 0.0f;
+
+    for (int i = 0; i < N; i++)
+    {
+        if (ADXL313_sensor.dataReady())
+            ADXL313_sensor.readAccel();
+
+        sx += ADXL313_sensor.x / RAK12032_LSB_PER_G;
+        sy += ADXL313_sensor.y / RAK12032_LSB_PER_G;
+        sz += ADXL313_sensor.z / RAK12032_LSB_PER_G;
+
+        delay(10);
+    }
+
+    accel_ref_x = sx / N;
+    accel_ref_y = sy / N;
+    accel_ref_z = sz / N;
+
+    char bx[16];
+    char by[16];
+    char bz[16];
+
+    fmt_g(bx, sizeof(bx), accel_ref_x);
+    fmt_g(by, sizeof(by), accel_ref_y);
+    fmt_g(bz, sizeof(bz), accel_ref_z);
+
+    sprintf(
+        reply_out,
+        "OK - accel calibrated (ref %s,%s,%s)",
+        bx,
+        by,
+        bz);
+
+    return true;
+
+#else
+
+    return false;
+
+#endif
+}
+
+bool EnvironmentSensorManager::getAccelCalibration(
+    float& x,
+    float& y,
+    float& z)
+{
+    x = accel_ref_x;
+    y = accel_ref_y;
+    z = accel_ref_z;
+
+    return true;
+}
+
+void EnvironmentSensorManager::setAccelCalibration(
+    float x,
+    float y,
+    float z)
+{
+    accel_ref_x = x;
+    accel_ref_y = y;
+    accel_ref_z = z;
+}
+
 bool EnvironmentSensorManager::begin() {
   #if ENV_INCLUDE_GPS
   initBasicGPS();
