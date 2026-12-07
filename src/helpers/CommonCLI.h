@@ -71,6 +71,11 @@ public:
   uint32_t discovery_mod_timestamp = 0;
   float adc_multiplier = 0;
   char owner_info[120];
+// RAK12032 accelerometer calibration reference vector
+  float accel_ref_x = 0.0f;
+  float accel_ref_y = 0.0f;
+  float accel_ref_z = 0.0f;
+
   uint8_t rx_boosted_gain = 0; // power settings
   uint8_t radio_fem_rxgain = 0; // LoRa FEM RX gain setting
   uint8_t radio_fem_txgain = 0; // LoRa FEM TX gain setting
@@ -243,6 +248,21 @@ private:
 
   DynamicConfigSerializer custom;
 
+  class AccelPrefs : public ConfigSerializer {
+    NodePrefs* _parent;
+//
+  protected:
+    void structure() override {
+        def("ref_x", _parent->accel_ref_x);
+        def("ref_y", _parent->accel_ref_y);
+        def("ref_z", _parent->accel_ref_z);
+    }
+
+  public:
+    AccelPrefs(NodePrefs* parent) : _parent(parent) { }
+};
+
+AccelPrefs accel;
 protected:
   void structure() override {
     def("name", node_name, sizeof(node_name));
@@ -261,10 +281,12 @@ protected:
     def("room", room);
     def("power", power);
     def("custom", custom);
+    def("accel", accel);
+
   }
 
 public:
-  NodePrefs() : ConfigSerializer(), bridge(this), gps(this), radio(this), power(this), repeat(this), room(this), custom(&radio) {
+  NodePrefs() : ConfigSerializer(), bridge(this), gps(this), radio(this), power(this), repeat(this), room(this), custom(&radio), accel(this) {
     node_name[0] = 0;
     password[0] = 0;
     guest_password[0] = 0;
