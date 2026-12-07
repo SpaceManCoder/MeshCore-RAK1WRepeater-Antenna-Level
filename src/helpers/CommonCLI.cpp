@@ -357,8 +357,24 @@ void CommonCLI::handleCommand(uint32_t sender_timestamp, char* command, char* re
           *(dp-1) = 0; // remove last CR
         }
       }
-    } else if (_prefs->getGpsPrefs()->handleCommand(command, *_sensors, reply)) {
+        } else if (_prefs->getGpsPrefs()->handleCommand(command, *_sensors, reply)) {
       if (_prefs->getGpsPrefs()->isDirty()) savePrefs();
+
+    } else if (memcmp(command, "calibrate accel", 15) == 0) {
+      if (_sensors->calibrateAccelerometer(reply)) {
+        float rx, ry, rz;
+
+        _sensors->getAccelCalibration(rx, ry, rz);
+
+        _prefs->accel_ref_x = rx;
+        _prefs->accel_ref_y = ry;
+        _prefs->accel_ref_z = rz;
+
+        savePrefs();
+      } else {
+        strcpy(reply, "accel not available");
+      }
+
     } else if (memcmp(command, "region", 6) == 0) {
       handleRegionCmd(command, reply);
 #if ENV_INCLUDE_GPS == 1
