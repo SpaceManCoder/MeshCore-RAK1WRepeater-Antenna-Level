@@ -1095,6 +1095,12 @@ void MyMesh::begin(FILESYSTEM *fs) {
     _prefs.accel_ref_y,
     _prefs.accel_ref_z);
   
+  // Restore persisted antenna level right direction.
+  sensors.setLevelRightDirection(
+    _prefs.level_right_x,
+    _prefs.level_right_y,
+    _prefs.level_right_z);
+
   acl.load(_fs, self_id);
   
   // TODO: key_store.begin();

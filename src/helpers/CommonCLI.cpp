@@ -381,6 +381,7 @@ void CommonCLI::handleCommand(uint32_t sender_timestamp, char* command, char* re
         _prefs->level_right_x = rx;
         _prefs->level_right_y = ry;
         _prefs->level_right_z = rz;
+        _sensors->setLevelRightDirection(rx, ry, rz);
 
         savePrefs();
       }

@@ -146,6 +146,8 @@ static void accelLevelGuide(
     float gx,
     float gy,
     float gz,
+    float right_x,
+    float right_y,
     char* out,
     size_t len)
 {
@@ -167,14 +169,44 @@ static void accelLevelGuide(
     float nx = gx / norm;
     float ny = gy / norm;
 
-    // Angle de correction sur chacun des deux axes.
-    float leftRightDeg =
-        asinf(fmaxf(-1.0f, fminf(1.0f, nx))) *
-        57.29578f;
+    // Construire le repère horizontal appris.
+// right = direction DROITE capturée par "level set right".
+float rightNorm = sqrtf(
+    right_x * right_x +
+    right_y * right_y);
 
-    float frontBackDeg =
-        asinf(fmaxf(-1.0f, fminf(1.0f, ny))) *
-        57.29578f;
+// Si aucune direction n'a encore été apprise,
+// conserver le comportement historique.
+float rightComponent;
+float frontComponent;
+
+if (rightNorm < 0.1f)
+{
+    rightComponent = nx;
+    frontComponent = ny;
+}
+else
+{
+    float rx = right_x / rightNorm;
+    float ry = right_y / rightNorm;
+
+    // AVANT est perpendiculaire à DROITE dans le plan horizontal.
+    float fx = -ry;
+    float fy =  rx;
+
+    // Projeter l'inclinaison sur le nouveau repère.
+    rightComponent = nx * rx + ny * ry;
+    frontComponent = nx * fx + ny * fy;
+}
+
+// Convertir les composantes en angles.
+float leftRightDeg =
+    asinf(fmaxf(-1.0f, fminf(1.0f, rightComponent))) *
+    57.29578f;
+
+float frontBackDeg =
+    asinf(fmaxf(-1.0f, fminf(1.0f, frontComponent))) *
+    57.29578f;
 
     // Éviter que le bruit du capteur affiche de très petites corrections.
     if (fabsf(leftRightDeg) < 0.15f)
@@ -804,6 +836,17 @@ void EnvironmentSensorManager::applyAccelCalibration(
     gz = nz;
 }
 
+void EnvironmentSensorManager::setLevelRightDirection(
+    float x,
+    float y,
+    float z)
+{
+    level_right_x = x;
+    level_right_y = y;
+    level_right_z = z;
+}
+
+
 void EnvironmentSensorManager::readAccelG(
     float& gx,
     float& gy,
@@ -1162,12 +1205,14 @@ const char* EnvironmentSensorManager::getSettingValue(int i) const {
 
               case 4:
                   accelLevelGuide(
-                      gx,
-                      gy,
-                      gz,
-                      levelBuf,
-                      sizeof(levelBuf));
-
+                     gx,
+                     gy,
+                     gz,
+                     level_right_x,
+                     level_right_y,
+                     
+                     levelBuf,
+                     sizeof(levelBuf));
                   return levelBuf;
           }
       }

@@ -35,6 +35,12 @@ public:
     char* reply_out) {
   return false;
 }
+
+  virtual void setLevelRightDirection(
+    float x,
+    float y,
+    float z) { }
+    
   virtual bool getAccelCalibration(float& x, float& y, float& z) { return false; }
   virtual void setAccelCalibration(float x, float y, float z) { }
 

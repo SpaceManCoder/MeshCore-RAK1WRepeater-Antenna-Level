@@ -24,10 +24,16 @@ protected:
 
   bool RAK12032_initialized = false;
 
-  // Vecteur gravité de référence enregistré par calibrate accel
+  // Vecteur gravité de référence enregistré par calibrate level
   float accel_ref_x = 0.0f;
   float accel_ref_y = 0.0f;
   float accel_ref_z = 0.0f;
+
+  // Direction DROITE apprise par "level set right".
+  // Indépendante de la référence précise créée par "calibrate level".
+  float level_right_x = 0.0f;
+  float level_right_y = 0.0f;
+  float level_right_z = 0.0f;
 
   void readAccelG(float& gx, float& gy, float& gz) const;
 
@@ -53,11 +59,17 @@ public:
   #endif
 
   bool calibrateAccelerometer(char* reply_out) override;
+  
   bool captureLevelRight(
-    float& x,
-    float& y,
-    float& z,
-    char* reply_out) override;
+      float& x,
+      float& y,
+      float& z,
+      char* reply_out) override;
+
+  void setLevelRightDirection(
+      float x,
+      float y,
+      float z) override;
 
   bool getAccelCalibration(
       float& x,
