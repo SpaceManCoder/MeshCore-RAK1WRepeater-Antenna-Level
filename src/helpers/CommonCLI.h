@@ -75,6 +75,11 @@ public:
   float accel_ref_x = 0.0f;
   float accel_ref_y = 0.0f;
   float accel_ref_z = 0.0f;
+// Antenna level direction reference.
+// Separate from the precise level calibration above.
+  float level_right_x = 0.0f;
+  float level_right_y = 0.0f;
+  float level_right_z = 0.0f;
 
   uint8_t rx_boosted_gain = 0; // power settings
   uint8_t radio_fem_rxgain = 0; // LoRa FEM RX gain setting
@@ -263,6 +268,21 @@ private:
 };
 
 AccelPrefs accel;
+class LevelPrefs : public ConfigSerializer {
+    NodePrefs* _parent;
+
+protected:
+    void structure() override {
+        def("right_x", _parent->level_right_x);
+        def("right_y", _parent->level_right_y);
+        def("right_z", _parent->level_right_z);
+    }
+
+public:
+    LevelPrefs(NodePrefs* parent) : _parent(parent) { }
+};
+
+LevelPrefs level;
 protected:
   void structure() override {
     def("name", node_name, sizeof(node_name));
@@ -282,11 +302,11 @@ protected:
     def("power", power);
     def("custom", custom);
     def("accel", accel);
-
+    def("level", level);
   }
 
 public:
-  NodePrefs() : ConfigSerializer(), bridge(this), gps(this), radio(this), power(this), repeat(this), room(this), custom(&radio), accel(this) {
+  NodePrefs() : ConfigSerializer(), bridge(this), gps(this), radio(this), power(this), repeat(this), room(this), custom(&radio), accel(this), level(this) {
     node_name[0] = 0;
     password[0] = 0;
     guest_password[0] = 0;
