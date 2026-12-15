@@ -360,7 +360,7 @@ void CommonCLI::handleCommand(uint32_t sender_timestamp, char* command, char* re
         } else if (_prefs->getGpsPrefs()->handleCommand(command, *_sensors, reply)) {
       if (_prefs->getGpsPrefs()->isDirty()) savePrefs();
 
-    } else if (memcmp(command, "calibrate accel", 15) == 0) {
+    } else if (strcmp(command, "calibrate level") == 0) {
       if (_sensors->calibrateAccelerometer(reply)) {
         float rx, ry, rz;
 
