@@ -882,6 +882,78 @@ bool EnvironmentSensorManager::calibrateAccelerometer(char* reply_out)
 #endif
 }
 
+bool EnvironmentSensorManager::captureLevelRight(
+    float& x,
+    float& y,
+    float& z,
+    char* reply_out)
+{
+#if ENV_INCLUDE_RAK12032
+
+    if (!RAK12032_initialized)
+{
+    strcpy(reply_out, "accel not available");
+    return false;
+}
+    const int N = 16;
+
+    float sx = 0.0f;
+    float sy = 0.0f;
+    float sz = 0.0f;
+
+    for (int i = 0; i < N; i++)
+    {
+        float gx, gy, gz;
+
+        readAccelG(gx, gy, gz);
+
+        sx += gx;
+        sy += gy;
+        sz += gz;
+
+        delay(10);
+    }
+
+    float gx = sx / N;
+    float gy = sy / N;
+    float gz = sz / N;
+
+    // Pour la direction droite, seule la composante
+    // horizontale dans le repère calibré nous intéresse.
+    float horizontal = sqrtf(gx * gx + gy * gy);
+
+    // Inclinaison trop faible pour déterminer une direction fiable.
+    if (horizontal < 0.05f)
+    {
+        strcpy(reply_out, "tilt more to the right");
+        return false;
+    }
+
+    x = gx / horizontal;
+    y = gy / horizontal;
+    z = 0.0f;
+
+    char bx[16];
+    char by[16];
+
+    fmt_g(bx, sizeof(bx), x);
+    fmt_g(by, sizeof(by), y);
+
+    sprintf(
+        reply_out,
+        "OK - right direction (%s,%s)",
+        bx,
+        by);
+
+    return true;
+
+#else
+
+    return false;
+
+#endif
+}
+
 bool EnvironmentSensorManager::getAccelCalibration(
     float& x,
     float& y,

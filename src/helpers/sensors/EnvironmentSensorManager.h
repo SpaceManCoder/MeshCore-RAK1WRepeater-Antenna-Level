@@ -53,6 +53,11 @@ public:
   #endif
 
   bool calibrateAccelerometer(char* reply_out) override;
+  bool captureLevelRight(
+    float& x,
+    float& y,
+    float& z,
+    char* reply_out) override;
 
   bool getAccelCalibration(
       float& x,

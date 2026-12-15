@@ -374,7 +374,24 @@ void CommonCLI::handleCommand(uint32_t sender_timestamp, char* command, char* re
       } else {
         strcpy(reply, "accel not available");
       }
+    } else if (strcmp(command, "level set right") == 0) {
+      float rx, ry, rz;
 
+      if (_sensors->captureLevelRight(rx, ry, rz, reply)) {
+        _prefs->level_right_x = rx;
+        _prefs->level_right_y = ry;
+        _prefs->level_right_z = rz;
+
+        savePrefs();
+      }
+    } else if (strcmp(command, "level show") == 0) {
+      snprintf(
+          reply,
+          160,
+          "right=(%.3f,%.3f,%.3f)",
+          _prefs->level_right_x,
+          _prefs->level_right_y,
+          _prefs->level_right_z);
     } else if (memcmp(command, "region", 6) == 0) {
       handleRegionCmd(command, reply);
 #if ENV_INCLUDE_GPS == 1
