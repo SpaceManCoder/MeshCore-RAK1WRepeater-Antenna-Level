@@ -360,7 +360,16 @@ void CommonCLI::handleCommand(uint32_t sender_timestamp, char* command, char* re
         } else if (_prefs->getGpsPrefs()->handleCommand(command, *_sensors, reply)) {
       if (_prefs->getGpsPrefs()->isDirty()) savePrefs();
 
-    } else if (strcmp(command, "calibrate level") == 0) {
+      } else if (strcmp(command, "level get") == 0) {
+        const char* val = _sensors->getSettingByKey("level");
+
+        if (val != NULL) {
+         snprintf(reply, 160, "> %s", val);
+      } else {
+      strcpy(reply, "level not available");
+    }
+
+    } else if (strcmp(command, "level calibrate") == 0) {
       if (_sensors->calibrateAccelerometer(reply)) {
         float rx, ry, rz;
 
@@ -385,7 +394,7 @@ void CommonCLI::handleCommand(uint32_t sender_timestamp, char* command, char* re
 
         savePrefs();
       }
-    } else if (strcmp(command, "level show") == 0) {
+    } else if (strcmp(command, "level target") == 0) {
       snprintf(
           reply,
           160,
