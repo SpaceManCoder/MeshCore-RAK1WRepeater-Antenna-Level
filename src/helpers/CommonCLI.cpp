@@ -395,13 +395,32 @@ void CommonCLI::handleCommand(uint32_t sender_timestamp, char* command, char* re
         savePrefs();
       }
     } else if (strcmp(command, "level target") == 0) {
-      snprintf(
-          reply,
-          160,
-          "right=(%.3f,%.3f,%.3f)",
-          _prefs->level_right_x,
-          _prefs->level_right_y,
-          _prefs->level_right_z);
+
+  float ax = _prefs->accel_ref_x;
+  float ay = _prefs->accel_ref_y;
+  float az = _prefs->accel_ref_z;
+
+  float rx = _prefs->level_right_x;
+  float ry = _prefs->level_right_y;
+  float rz = _prefs->level_right_z;
+
+  bool levelCalibrated =
+      (ax * ax + ay * ay + az * az) > 0.01f;
+
+  bool rightRegistered =
+      (rx * rx + ry * ry + rz * rz) > 0.01f;
+
+  snprintf(
+      reply,
+      160,
+      "Level reference: %s\n"
+      "Right direction: %s\n"
+      "Right vector: (%.3f,%.3f,%.3f)",
+      levelCalibrated ? "calibrated" : "not calibrated",
+      rightRegistered ? "registered" : "not registered",
+      rx,
+      ry,
+      rz);
     } else if (memcmp(command, "region", 6) == 0) {
       handleRegionCmd(command, reply);
 #if ENV_INCLUDE_GPS == 1
