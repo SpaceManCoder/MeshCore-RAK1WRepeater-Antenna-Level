@@ -181,3 +181,102 @@ Execute:
 This establishes the gravity reference.
 
 ### Step 2: Establish the right-hand direction
+From the calibrated position, tilt the enclosure toward its physical right side.
+
+Execute:
+
+level set right
+
+This establishes the directional reference without changing the gravity calibration.
+
+Step 3: Verify the alignment
+Return the assembly to its calibrated position.
+
+Execute:
+
+sensor get level
+
+The displayed correction angles should approach zero.
+
+Step 4: Verify stored configuration
+Execute:
+
+level show
+
+The stored right-direction reference should be displayed.
+
+5. Persistent Configuration
+The implementation stores:
+
+Accelerometer gravity calibration
+Right-direction reference
+Both configurations are restored during firmware initialization.
+
+This allows the repeater to retain its calibration after:
+
+Restarting the firmware
+Disconnecting the power supply
+Reconnecting the power supply
+The calibration does not need to be repeated after a normal restart.
+
+6. Testing
+The implementation has been tested on RAK WisBlock hardware.
+
+Successful tests include:
+
+Firmware compilation using PlatformIO
+Accelerometer initialization
+Gravity reference calibration
+Right-direction calibration
+Forward / Backward correction guidance
+Left / Right correction guidance
+Perfect-level detection
+Persistent gravity calibration
+Persistent right-direction configuration
+Configuration restoration after power interruption
+The implementation has been tested with MeshCore firmware v1.19.0.
+
+7. Intended Applications
+This feature is intended for:
+
+MeshCore repeaters with enclosure-mounted antennas
+Compact outdoor repeater installations
+Solar-powered repeater installations
+Elevated repeater installations
+Installations where conventional leveling tools are inconvenient
+The feature may also be useful for checking whether an installed repeater enclosure has shifted from its calibrated orientation.
+
+8. Limitations
+The accelerometer measures the orientation of the enclosure, not the antenna independently.
+
+For accurate operation:
+
+The antenna must be rigidly attached to the enclosure.
+The antenna must maintain a fixed orientation relative to the enclosure.
+The reference calibration must correspond to the antenna's intended alignment.
+The feature is not intended to measure antennas installed independently from the repeater enclosure.
+
+The system provides orientation guidance relative to a stored reference. It does not independently establish absolute vertical alignment without an appropriate initial calibration.
+
+9. Future Integration
+The current implementation is based on MeshCore firmware v1.19.0.
+
+The feature could potentially be integrated into the official MeshCore firmware after review by the project maintainers.
+
+Possible integration considerations include:
+
+Compatibility with the current development branch
+Sensor management architecture
+CLI command naming conventions
+Persistent configuration compatibility
+Support for additional accelerometer-equipped boards
+The implementation is available for review and adaptation to the official MeshCore development branch.
+
+10. Project Status
+Current status:
+
+Functional implementation tested on RAK WisBlock hardware.
+
+The antenna leveling system has been developed, compiled, and tested successfully.
+
+The implementation is being prepared for discussion with the MeshCore development team before submitting a Pull Request.
